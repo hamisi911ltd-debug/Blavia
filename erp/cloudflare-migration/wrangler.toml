@@ -1,0 +1,15 @@
+name = "speedmove-api"
+main = "workers/api.ts"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blavia"
+database_id = "b109a5ef-e9fa-4e69-a08c-12a81cb40553"
+
+[[r2_buckets]]
+binding = "DOCS"
+bucket_name = "speedmove-documents"
+
+[vars]
+ENVIRONMENT = "development"
