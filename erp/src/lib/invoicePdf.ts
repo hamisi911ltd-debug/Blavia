@@ -4,14 +4,14 @@
 // template shared by both document kinds, per the PRD's layout spec
 // (reverse-engineered from an "Allports Shipping Services" reference
 // invoice) — rethemed to Speedmove Logistics' brand red instead of the
-// reference's blue.
+// reference's blue, now rethemed again to Blavia Finance's brand teal.
 import QRCode from "qrcode";
 import type { Company, Customer, SalesInvoice, SalesQuote, SalesInvoiceLineItem, SalesQuoteLineItem, Receipt, Account } from "@/lib/erp";
 import { FREIGHT_FIELDS, hasAnyFreightField, fmtDate } from "@/lib/erp";
 
-// Brand red sampled from public/branding/speedmove-logo.png (~#EA3117).
-const BRAND = "#D3290F";
-const BRAND_DARK = "#9c1e0b";
+// Brand teal sampled from public/branding/blavia-logo.png (~#2DD4C4).
+const BRAND = "#1FB8A8";
+const BRAND_DARK = "#146B62";
 
 type Kind = "invoice" | "quote";
 

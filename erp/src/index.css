@@ -8,53 +8,53 @@ All colors MUST be HSL.
 
 @layer base {
     :root {
-        /* Speedmove Logistics brand — soft canvas */
-        --background: 210 33% 97%;
-        --foreground: 222 47% 11%;
+        /* Blavia Finance brand — soft canvas */
+        --background: 200 25% 97%;
+        --foreground: 202 55% 12%;
         --card: 0 0% 100%;
-        --card-foreground: 222 47% 11%;
+        --card-foreground: 202 55% 12%;
         --popover: 0 0% 100%;
-        --popover-foreground: 222 47% 11%;
-        /* Brand red (sampled from the Speedmove logo's swash, public/branding/speedmove-logo.png,
-           approx #EA3117) — buttons, sidebar active state, focus rings, links, status accents */
-        --primary: 8 85% 51%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 210 40% 96%;
-        --secondary-foreground: 222 47% 11%;
-        --muted: 210 30% 95%;
-        --muted-foreground: 215 16% 47%;
-        --accent: 8 85% 51%;
-        --accent-foreground: 0 0% 100%;
+        --popover-foreground: 202 55% 12%;
+        /* Brand teal (sampled from the Blavia logo's underline, public/branding/blavia-logo.png,
+           approx #2DD4C4) — buttons, sidebar active state, focus rings, links, status accents */
+        --primary: 174 65% 45%;
+        --primary-foreground: 202 55% 10%;
+        --secondary: 200 20% 95%;
+        --secondary-foreground: 202 55% 12%;
+        --muted: 200 20% 94%;
+        --muted-foreground: 202 16% 45%;
+        --accent: 174 65% 45%;
+        --accent-foreground: 202 55% 10%;
         --destructive: 0 72% 51%;
         --destructive-foreground: 0 0% 100%;
-        --border: 214 25% 90%;
-        --input: 214 25% 90%;
-        --ring: 8 85% 51%;
+        --border: 202 20% 89%;
+        --input: 202 20% 89%;
+        --ring: 174 65% 45%;
         --radius: 0.75rem;
-        /* Speedmove ERP semantic */
-        --navy: 222 47% 11%;
+        /* Blavia Finance semantic — navy sampled from the logo background (approx #0D2233) */
+        --navy: 202 55% 12%;
         --navy-foreground: 0 0% 100%;
-        --shield: 209 70% 50%;
-        --shield-foreground: 0 0% 100%;
+        --shield: 174 65% 45%;
+        --shield-foreground: 202 55% 10%;
         --success: 160 84% 39%;
         --success-foreground: 0 0% 100%;
         --warning: 38 92% 50%;
-        --warning-foreground: 222 47% 11%;
+        --warning-foreground: 202 55% 12%;
         --danger: 0 72% 51%;
-        --gradient-navy: linear-gradient(135deg, hsl(222 47% 11%), hsl(222 47% 18%));
-        --gradient-shield: linear-gradient(135deg, hsl(209 70% 45%), hsl(209 70% 55%));
+        --gradient-navy: linear-gradient(135deg, hsl(202 55% 12%), hsl(202 50% 19%));
+        --gradient-shield: linear-gradient(135deg, hsl(174 65% 40%), hsl(174 65% 50%));
         --gradient-success: linear-gradient(135deg, hsl(160 84% 35%), hsl(160 84% 45%));
-        --shadow-card: 0 1px 2px hsl(222 47% 11% / 0.04), 0 4px 16px hsl(222 47% 11% / 0.05);
-        --shadow-elevated: 0 4px 12px hsl(222 47% 11% / 0.15), 0 16px 40px hsl(222 47% 11% / 0.1);
-        /* Sidebar — dark navy with gold accent, matches --navy / logo background exactly */
-        --sidebar-background: 222 47% 11%;
-        --sidebar-foreground: 215 20% 75%;
-        --sidebar-primary: 8 85% 51%;
-        --sidebar-primary-foreground: 0 0% 100%;
-        --sidebar-accent: 222 40% 14%;
+        --shadow-card: 0 1px 2px hsl(202 55% 12% / 0.04), 0 4px 16px hsl(202 55% 12% / 0.05);
+        --shadow-elevated: 0 4px 12px hsl(202 55% 12% / 0.15), 0 16px 40px hsl(202 55% 12% / 0.1);
+        /* Sidebar — dark navy with teal accent, matches --navy / logo background exactly */
+        --sidebar-background: 202 55% 12%;
+        --sidebar-foreground: 202 20% 75%;
+        --sidebar-primary: 174 65% 45%;
+        --sidebar-primary-foreground: 202 55% 10%;
+        --sidebar-accent: 202 45% 16%;
         --sidebar-accent-foreground: 0 0% 100%;
-        --sidebar-border: 222 30% 16%;
-        --sidebar-ring: 8 85% 51%;
+        --sidebar-border: 202 35% 18%;
+        --sidebar-ring: 174 65% 45%;
     }
 
     .dark {
