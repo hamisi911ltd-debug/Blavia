@@ -17,6 +17,8 @@ interface Business {
   id: string;
   business_name: string;
   business_category: string | null;
+  business_type: string | null;
+  onboarding_completed: boolean;
   annual_turnover: number | null;
   vat_registered: boolean;
   currency: string | null;
@@ -30,6 +32,16 @@ interface Business {
   city: string | null;
   county: string | null;
   postal_code: string | null;
+  kra_pin: string | null;
+  business_phone: string | null;
+  business_email: string | null;
+  website: string | null;
+  bank_name: string | null;
+  branch: string | null;
+  kes_account: string | null;
+  usd_account: string | null;
+  swift_code: string | null;
+  locations: string | null;
 }
 
 interface AuthContextType {

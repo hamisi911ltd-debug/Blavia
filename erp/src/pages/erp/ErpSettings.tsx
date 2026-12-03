@@ -12,8 +12,11 @@ import {
 import { toast } from "@/components/ui/use-toast";
 import { supabase } from "@/lib/supabase";
 import { Company, ExchangeRate, CURRENCIES, fmtDate, todayStr } from "@/lib/erp";
+import { useAuth } from "@/contexts/AuthContext";
+import { LogoUpload } from "@/components/onboarding/LogoUpload";
 
 const ErpSettings = () => {
+  const { business, refreshProfile } = useAuth();
   const [company, setCompany] = useState<Company | null>(null);
   const [saving, setSaving] = useState(false);
   const [rates, setRates] = useState<ExchangeRate[]>([]);
@@ -30,6 +33,14 @@ const ErpSettings = () => {
   useEffect(() => { load(); }, []);
 
   const field = (key: keyof Company, value: string) => setCompany((c) => (c ? { ...c, [key]: value } as Company : c));
+
+  const handleLogoUploaded = async (url: string) => {
+    field("logo_url", url);
+    if (business?.id) {
+      await supabase.from("businesses").update({ logo_url: url }).eq("id", business.id);
+      await refreshProfile();
+    }
+  };
 
   const saveCompany = async () => {
     if (!company) return;
@@ -74,18 +85,9 @@ const ErpSettings = () => {
             <h2 className="text-sm font-semibold">Company Profile</h2>
           </div>
 
-          <div className="flex flex-col gap-6 sm:flex-row">
-            <div className="flex shrink-0 flex-col items-center gap-2">
-              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/30">
-                {company.logo_url ? (
-                  <img src={company.logo_url} alt="Logo" className="h-full w-full object-contain" />
-                ) : (
-                  <Building2 className="h-8 w-8 text-muted-foreground/40" />
-                )}
-              </div>
-              <Input value={company.logo_url ?? ""} onChange={(e) => field("logo_url", e.target.value)} placeholder="/branding/logo.png" className="w-24 text-center text-[10px]" />
-            </div>
+          <LogoUpload logoUrl={company.logo_url} onUploaded={handleLogoUploaded} />
 
+          <div className="flex flex-col gap-6 sm:flex-row">
             <div className="flex-1 space-y-5">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Identity</p>

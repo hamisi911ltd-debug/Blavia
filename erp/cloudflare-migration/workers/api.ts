@@ -112,6 +112,22 @@ async function requireUser(req: Request, env: Env): Promise<{ id: string; email:
   return { id: payload.sub, email: payload.email };
 }
 
+// Resolves the caller's tenant on top of requireUser. businessId is null
+// for a brand-new signup that hasn't created (or been linked to) a
+// `businesses` row yet — the bootstrap step (AuthContext's lazy insert)
+// is the one case allowed to proceed without one. Every other table with
+// a business_id column is scoped against this value server-side, never
+// against whatever the client's query claims.
+async function requireUserWithBusiness(
+  req: Request,
+  env: Env,
+): Promise<{ id: string; email: string; businessId: string | null } | null> {
+  const user = await requireUser(req, env);
+  if (!user) return null;
+  const profile = await env.DB.prepare("SELECT business_id FROM profiles WHERE id = ?").bind(user.id).first<any>();
+  return { ...user, businessId: profile?.business_id ?? null };
+}
+
 // ---------------------------------------------------------------------------
 // Generic D1 query layer — mirrors the Supabase-JS filter/op vocabulary
 // ---------------------------------------------------------------------------
@@ -218,19 +234,70 @@ interface QueryBody {
   count?: boolean;
 }
 
-async function runQuery(env: Env, body: QueryBody, userId: string | null = null): Promise<{ data: any; error: any; count?: number }> {
+// Tables where the row's own `id` IS the tenant — there is no separate
+// business_id column to filter on; isolation means "only your own row(s)".
+const SELF_SCOPED_TABLES = new Set(["businesses"]);
+
+// runQuery is the only place every /query and /rpc call funnels through, so
+// tenant isolation is enforced once, here, instead of trusting each caller
+// to send the right filter. businessId comes from the server-resolved JWT
+// → profiles lookup (requireUserWithBusiness), never from the request body.
+async function runQuery(
+  env: Env,
+  body: QueryBody,
+  userId: string | null = null,
+  businessId: string | null = null,
+): Promise<{ data: any; error: any; count?: number }> {
   const table = assertIdent(body.table);
   if (!ALLOWED_TABLES.has(table)) return { data: null, error: { message: `Unknown table: ${table}` } };
-  const filters = body.filters ?? [];
-  const orGroups = body.orGroups ?? [];
   const cols = await getColumns(env, table);
   const audited = AUDITED_TABLES.has(table);
+  const isTenantScoped = cols.has("business_id");
+  const isSelfScoped = SELF_SCOPED_TABLES.has(table);
+  const isProfiles = table === "profiles";
+
+  // Strip any client-supplied business_id/id filter that would otherwise let
+  // a caller point their query at someone else's tenant, then inject the
+  // server-resolved one. (A legitimate query for "my own business_id" still
+  // works — it just can't be overridden to someone else's.)
+  let filters = (body.filters ?? []).filter((f) => {
+    if (isTenantScoped && f.col === "business_id") return false;
+    if (isSelfScoped && f.col === "id") return false;
+    if (isProfiles && f.col === "id") return false;
+    return true;
+  });
+  const orGroups = body.orGroups ?? [];
+
+  if (isTenantScoped) {
+    if (!businessId && table !== "businesses") {
+      return { data: null, error: { message: "No business associated with this account yet" } };
+    }
+    if (businessId) filters = [...filters, { col: "business_id", op: "eq", val: businessId }];
+  } else if (isSelfScoped) {
+    if (!businessId) {
+      // Bootstrap: a brand-new user has no business yet, so a select
+      // naturally returns nothing; an insert (creating their first
+      // business) is allowed through untouched below.
+      if (body.op === "select" || body.op === "update" || body.op === "delete") {
+        filters = [...filters, { col: "id", op: "eq", val: "__none__" }];
+      }
+    } else {
+      filters = [...filters, { col: "id", op: "eq", val: businessId }];
+    }
+  } else if (isProfiles) {
+    if (!userId) return { data: null, error: { message: "Not authenticated" } };
+    filters = [...filters, { col: "id", op: "eq", val: userId }];
+  }
 
   if (body.op === "insert" || body.op === "upsert") {
     const items: any[] = Array.isArray(body.payload) ? body.payload : [body.payload];
     const rows: any[] = [];
     for (const item of items) {
       const row = { ...item };
+      // Force the tenant/ownership columns server-side — never trust the
+      // client's payload for these, same reasoning as the filter rewrite above.
+      if (isTenantScoped) row.business_id = businessId;
+      if (isProfiles) row.id = userId;
       if (!row.id && cols.has("id") && !INTEGER_ID_TABLES.has(table)) row.id = crypto.randomUUID();
       if (cols.has("created_at") && !row.created_at) row.created_at = new Date().toISOString();
       if (cols.has("created_by") && !row.created_by && userId) row.created_by = userId;
@@ -418,10 +485,10 @@ export default {
 
       // -- Generic table query --
       if (url.pathname === "/query" && req.method === "POST") {
-        const user = await requireUser(req, env);
+        const user = await requireUserWithBusiness(req, env);
         if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
         const body = await req.json<QueryBody>();
-        const result = await runQuery(env, body, user.id);
+        const result = await runQuery(env, body, user.id, user.businessId);
         return json(result);
       }
 
@@ -440,59 +507,59 @@ export default {
       // sequence reset implicitly per month (counts existing rows for that
       // table whose reference/number already starts with the YYYYMM prefix).
       if (url.pathname === "/rpc/generate_quote_reference" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ data: null, error: { message: "Not authenticated" } }, 401);
         const prefix = yyyymm();
-        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_quotes WHERE reference LIKE ?").bind(`${prefix}%`).first<{ c: number }>();
+        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_quotes WHERE reference LIKE ? AND business_id = ?").bind(`${prefix}%`, user.businessId).first<{ c: number }>();
         const n = (row?.c ?? 0) + 1;
         return json({ data: `${prefix}${String(n).padStart(3, "0")}`, error: null });
       }
 
       if (url.pathname === "/rpc/generate_sales_invoice_number" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ data: null, error: { message: "Not authenticated" } }, 401);
         const prefix = yyyymm();
-        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_invoices WHERE number LIKE ?").bind(`${prefix}%`).first<{ c: number }>();
+        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_invoices WHERE number LIKE ? AND business_id = ?").bind(`${prefix}%`, user.businessId).first<{ c: number }>();
         const n = (row?.c ?? 0) + 1;
         return json({ data: `${prefix}${String(n).padStart(3, "0")}`, error: null });
       }
 
       if (url.pathname === "/rpc/generate_purchase_invoice_number" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ data: null, error: { message: "Not authenticated" } }, 401);
         const prefix = yyyymm();
-        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM purchase_invoices WHERE number LIKE ?").bind(`${prefix}%`).first<{ c: number }>();
+        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM purchase_invoices WHERE number LIKE ? AND business_id = ?").bind(`${prefix}%`, user.businessId).first<{ c: number }>();
         const n = (row?.c ?? 0) + 1;
         return json({ data: `PI${prefix}${String(n).padStart(3, "0")}`, error: null });
       }
 
       if (url.pathname === "/rpc/generate_receipt_reference" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
-        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM receipts").first<{ c: number }>();
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ data: null, error: { message: "Not authenticated" } }, 401);
+        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM receipts WHERE business_id = ?").bind(user.businessId).first<{ c: number }>();
         const n = (row?.c ?? 0) + 1001;
         return json({ data: `1010${String(n).padStart(5, "0")}`, error: null });
       }
 
       if (url.pathname === "/rpc/generate_payment_reference" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
-        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM erp_payments").first<{ c: number }>();
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ data: null, error: { message: "Not authenticated" } }, 401);
+        const row = await env.DB.prepare("SELECT COUNT(*) as c FROM erp_payments WHERE business_id = ?").bind(user.businessId).first<{ c: number }>();
         const n = (row?.c ?? 0) + 1001;
         return json({ data: `2020${String(n).padStart(5, "0")}`, error: null });
       }
 
       // -- Convert a sales quote into a sales invoice --
       if (url.pathname === "/rpc/convert_quote_to_invoice" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ data: null, error: { message: "Not authenticated" } }, 401);
         const body = await req.json<{ quote_id: string; due_date?: string }>();
-        const quote = await env.DB.prepare("SELECT * FROM sales_quotes WHERE id = ?").bind(body.quote_id).first<any>();
+        const quote = await env.DB.prepare("SELECT * FROM sales_quotes WHERE id = ? AND business_id = ?").bind(body.quote_id, user.businessId).first<any>();
         if (!quote) return json({ data: null, error: { message: "Quote not found" } }, 404);
-        const lineItems = (await env.DB.prepare("SELECT * FROM sales_quote_line_items WHERE quote_id = ? ORDER BY sort_order").bind(body.quote_id).all()).results as any[];
+        const lineItems = (await env.DB.prepare("SELECT * FROM sales_quote_line_items WHERE quote_id = ? AND business_id = ? ORDER BY sort_order").bind(body.quote_id, user.businessId).all()).results as any[];
 
         const prefix = yyyymm();
-        const countRow = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_invoices WHERE number LIKE ?").bind(`${prefix}%`).first<{ c: number }>();
+        const countRow = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_invoices WHERE number LIKE ? AND business_id = ?").bind(`${prefix}%`, user.businessId).first<{ c: number }>();
         const number = `${prefix}${String((countRow?.c ?? 0) + 1).padStart(3, "0")}`;
 
         const invoiceId = crypto.randomUUID();
@@ -502,23 +569,23 @@ export default {
             id, number, customer_id, quote_id, issue_date, due_date, status, currency, notes,
             shipment_file_ref, port_of_loading, port_of_discharge, vessel, eta, hbl_no, shipper,
             consignee, notify_party, packages, weight_kg, container_no_size, volume_cbm, commodity_details,
-            bank_account_id, created_by, created_at
-          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+            bank_account_id, created_by, created_at, business_id
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
         ).bind(
           invoiceId, number, quote.customer_id, quote.id, now.slice(0, 10), body.due_date ?? null, "unpaid", quote.currency, quote.notes,
           quote.shipment_file_ref, quote.port_of_loading, quote.port_of_discharge, quote.vessel, quote.eta, quote.hbl_no, quote.shipper,
           quote.consignee, quote.notify_party, quote.packages, quote.weight_kg, quote.container_no_size, quote.volume_cbm, quote.commodity_details,
-          quote.bank_account_id ?? null, user.id, now,
+          quote.bank_account_id ?? null, user.id, now, user.businessId,
         ).run();
 
         for (const li of lineItems) {
           await env.DB.prepare(
-            `INSERT INTO sales_invoice_line_items (id, invoice_id, description, quantity, unit_price, tax_rate_pct, amount, sort_order, created_at)
-             VALUES (?,?,?,?,?,?,?,?,?)`
-          ).bind(crypto.randomUUID(), invoiceId, li.description, li.quantity ?? 1, li.unit_price ?? li.amount, li.tax_rate_pct ?? 0, li.amount, li.sort_order, now).run();
+            `INSERT INTO sales_invoice_line_items (id, invoice_id, description, quantity, unit_price, tax_rate_pct, amount, sort_order, created_at, business_id)
+             VALUES (?,?,?,?,?,?,?,?,?,?)`
+          ).bind(crypto.randomUUID(), invoiceId, li.description, li.quantity ?? 1, li.unit_price ?? li.amount, li.tax_rate_pct ?? 0, li.amount, li.sort_order, now, user.businessId).run();
         }
 
-        await env.DB.prepare("UPDATE sales_quotes SET status = 'accepted', updated_at = ? WHERE id = ?").bind(now, quote.id).run();
+        await env.DB.prepare("UPDATE sales_quotes SET status = 'accepted', updated_at = ? WHERE id = ? AND business_id = ?").bind(now, quote.id, user.businessId).run();
         await writeAuditLog(env, "sales_quotes", quote.id, "update", user.id, "Converted to invoice");
         await writeAuditLog(env, "sales_invoices", invoiceId, "create", user.id, `Created from quote ${quote.reference}`);
 
@@ -528,15 +595,15 @@ export default {
 
       // -- Convert a sales invoice back into a sales quote (duplicate as quote) --
       if (url.pathname === "/rpc/convert_invoice_to_quote" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ data: null, error: { message: "Not authenticated" } }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ data: null, error: { message: "Not authenticated" } }, 401);
         const body = await req.json<{ invoice_id: string }>();
-        const invoice = await env.DB.prepare("SELECT * FROM sales_invoices WHERE id = ?").bind(body.invoice_id).first<any>();
+        const invoice = await env.DB.prepare("SELECT * FROM sales_invoices WHERE id = ? AND business_id = ?").bind(body.invoice_id, user.businessId).first<any>();
         if (!invoice) return json({ data: null, error: { message: "Invoice not found" } }, 404);
-        const lineItems = (await env.DB.prepare("SELECT * FROM sales_invoice_line_items WHERE invoice_id = ? ORDER BY sort_order").bind(body.invoice_id).all()).results as any[];
+        const lineItems = (await env.DB.prepare("SELECT * FROM sales_invoice_line_items WHERE invoice_id = ? AND business_id = ? ORDER BY sort_order").bind(body.invoice_id, user.businessId).all()).results as any[];
 
         const prefix = yyyymm();
-        const countRow = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_quotes WHERE reference LIKE ?").bind(`${prefix}%`).first<{ c: number }>();
+        const countRow = await env.DB.prepare("SELECT COUNT(*) as c FROM sales_quotes WHERE reference LIKE ? AND business_id = ?").bind(`${prefix}%`, user.businessId).first<{ c: number }>();
         const reference = `${prefix}${String((countRow?.c ?? 0) + 1).padStart(3, "0")}`;
 
         const quoteId = crypto.randomUUID();
@@ -546,20 +613,20 @@ export default {
             id, reference, customer_id, issue_date, expiry_date, status, currency, notes,
             shipment_file_ref, port_of_loading, port_of_discharge, vessel, eta, hbl_no, shipper,
             consignee, notify_party, packages, weight_kg, container_no_size, volume_cbm, commodity_details,
-            bank_account_id, created_by, created_at
-          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+            bank_account_id, created_by, created_at, business_id
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
         ).bind(
           quoteId, reference, invoice.customer_id, now.slice(0, 10), null, "active", invoice.currency, invoice.notes,
           invoice.shipment_file_ref, invoice.port_of_loading, invoice.port_of_discharge, invoice.vessel, invoice.eta, invoice.hbl_no, invoice.shipper,
           invoice.consignee, invoice.notify_party, invoice.packages, invoice.weight_kg, invoice.container_no_size, invoice.volume_cbm, invoice.commodity_details,
-          invoice.bank_account_id ?? null, user.id, now,
+          invoice.bank_account_id ?? null, user.id, now, user.businessId,
         ).run();
 
         for (const li of lineItems) {
           await env.DB.prepare(
-            `INSERT INTO sales_quote_line_items (id, quote_id, description, quantity, unit_price, tax_rate_pct, amount, sort_order, created_at)
-             VALUES (?,?,?,?,?,?,?,?,?)`
-          ).bind(crypto.randomUUID(), quoteId, li.description, li.quantity ?? 1, li.unit_price ?? li.amount, li.tax_rate_pct ?? 0, li.amount, li.sort_order, now).run();
+            `INSERT INTO sales_quote_line_items (id, quote_id, description, quantity, unit_price, tax_rate_pct, amount, sort_order, created_at, business_id)
+             VALUES (?,?,?,?,?,?,?,?,?,?)`
+          ).bind(crypto.randomUUID(), quoteId, li.description, li.quantity ?? 1, li.unit_price ?? li.amount, li.tax_rate_pct ?? 0, li.amount, li.sort_order, now, user.businessId).run();
         }
 
         await writeAuditLog(env, "sales_invoices", invoice.id, "update", user.id, "Duplicated as new quote");
@@ -575,8 +642,8 @@ export default {
       // doc_type or customer_id still goes through the normal /query layer
       // (documents is in ALLOWED_TABLES) — these three just handle the bytes.
       if (url.pathname === "/documents/upload" && req.method === "POST") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ error: "Not authenticated" }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ error: "Not authenticated" }, 401);
         const form = await req.formData();
         const file = form.get("file");
         if (!(file instanceof File)) return json({ error: "file is required" }, 400);
@@ -596,19 +663,19 @@ export default {
         await env.DB.prepare(
           `INSERT INTO documents (
             id, title, doc_type, customer_id, sales_quote_id, sales_invoice_id,
-            r2_key, filename, content_type, size_bytes, notes, uploaded_by, created_at
-          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
-        ).bind(id, title, docType, customerId, quoteId, invoiceId, r2Key, file.name, file.type || null, file.size, notes, user.id, now).run();
+            r2_key, filename, content_type, size_bytes, notes, uploaded_by, created_at, business_id
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+        ).bind(id, title, docType, customerId, quoteId, invoiceId, r2Key, file.name, file.type || null, file.size, notes, user.id, now, user.businessId).run();
 
         const doc = await env.DB.prepare("SELECT * FROM documents WHERE id = ?").bind(id).first();
         return json({ data: doc, error: null });
       }
 
       if (/^\/documents\/[^/]+\/download$/.test(url.pathname) && req.method === "GET") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ error: "Not authenticated" }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ error: "Not authenticated" }, 401);
         const id = url.pathname.split("/")[2];
-        const doc = await env.DB.prepare("SELECT * FROM documents WHERE id = ?").bind(id).first<any>();
+        const doc = await env.DB.prepare("SELECT * FROM documents WHERE id = ? AND business_id = ?").bind(id, user.businessId).first<any>();
         if (!doc) return json({ error: "Document not found" }, 404);
         const obj = await env.DOCS.get(doc.r2_key);
         if (!obj) return json({ error: "File missing from storage" }, 404);
@@ -622,14 +689,50 @@ export default {
       }
 
       if (/^\/documents\/[^/]+$/.test(url.pathname) && req.method === "DELETE") {
-        const user = await requireUser(req, env);
-        if (!user) return json({ error: "Not authenticated" }, 401);
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ error: "Not authenticated" }, 401);
         const id = url.pathname.split("/")[2];
-        const doc = await env.DB.prepare("SELECT * FROM documents WHERE id = ?").bind(id).first<any>();
+        const doc = await env.DB.prepare("SELECT * FROM documents WHERE id = ? AND business_id = ?").bind(id, user.businessId).first<any>();
         if (!doc) return json({ error: "Document not found" }, 404);
         await env.DOCS.delete(doc.r2_key);
         await env.DB.prepare("DELETE FROM documents WHERE id = ?").bind(id).run();
         return json({ data: { id }, error: null });
+      }
+
+      // -- Branding logo (public GET, authenticated POST) --
+      // Served from its own unauthenticated route (keyed by an unguessable
+      // UUID business id, not sensitive) so <img src> works everywhere —
+      // nav, login screen, invoice PDFs — without threading an auth header
+      // through every consumer the way /documents/:id/download needs to.
+      if (url.pathname === "/branding/logo" && req.method === "POST") {
+        const user = await requireUserWithBusiness(req, env);
+        if (!user?.businessId) return json({ error: "Not authenticated" }, 401);
+        const form = await req.formData();
+        const file = form.get("file");
+        if (!(file instanceof File)) return json({ error: "file is required" }, 400);
+        const r2Key = `branding/${user.businessId}`;
+        await env.DOCS.put(r2Key, await file.arrayBuffer(), {
+          httpMetadata: { contentType: file.type || "application/octet-stream" },
+        });
+        const now = new Date().toISOString();
+        await env.DB.prepare(
+          `INSERT INTO business_logos (business_id, r2_key, content_type, updated_at) VALUES (?,?,?,?)
+           ON CONFLICT(business_id) DO UPDATE SET r2_key = excluded.r2_key, content_type = excluded.content_type, updated_at = excluded.updated_at`
+        ).bind(user.businessId, r2Key, file.type || "application/octet-stream", now).run();
+        const logoUrl = `${url.origin}/branding/${user.businessId}/logo`;
+        await env.DB.prepare("UPDATE businesses SET logo_url = ?, updated_at = ? WHERE id = ?").bind(logoUrl, now, user.businessId).run();
+        return json({ data: { logo_url: logoUrl }, error: null });
+      }
+
+      if (/^\/branding\/[^/]+\/logo$/.test(url.pathname) && req.method === "GET") {
+        const businessId = url.pathname.split("/")[2];
+        const row = await env.DB.prepare("SELECT * FROM business_logos WHERE business_id = ?").bind(businessId).first<any>();
+        if (!row) return json({ error: "No logo set" }, 404);
+        const obj = await env.DOCS.get(row.r2_key);
+        if (!obj) return json({ error: "File missing from storage" }, 404);
+        return new Response(obj.body, {
+          headers: { ...CORS, "Content-Type": row.content_type || "application/octet-stream", "Cache-Control": "public, max-age=300" },
+        });
       }
 
       // -- Simulated edge functions (no auth required: mirrors Supabase anon-key functions) --
@@ -666,7 +769,7 @@ export default {
           if (!doc) return json({ error: "Not found" }, 404);
           const customer = await env.DB.prepare("SELECT * FROM customers WHERE id = ?").bind(doc.customer_id).first<any>();
           const { results: lineItems } = await env.DB.prepare(`SELECT * FROM ${itemsTable} WHERE ${itemsFk} = ? ORDER BY sort_order`).bind(doc.id).all();
-          const company = await env.DB.prepare("SELECT * FROM companies LIMIT 1").first<any>();
+          const company = await env.DB.prepare("SELECT * FROM companies WHERE business_id = ?").bind(doc.business_id).first<any>();
           let receipts: any[] = [];
           if (!isQuote) {
             const r = await env.DB.prepare("SELECT * FROM receipts WHERE invoice_id = ?").bind(doc.id).all();

@@ -25,7 +25,7 @@ export type Database = {
           pin_no: string | null; phone: string | null; email: string | null; website: string | null;
           locations: string | null; bank_name: string | null; branch: string | null;
           kes_account: string | null; usd_account: string | null; swift_code: string | null;
-          created_at: string; updated_at: string | null;
+          created_at: string; updated_at: string | null; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["companies"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["companies"]["Row"]>
@@ -36,6 +36,7 @@ export type Database = {
           id: string; name: string; currency: string; opening_balance: number; current_balance: number;
           is_archived: number; created_at: string; updated_at: string | null;
           bank_name: string | null; branch: string | null; account_number: string | null; swift_code: string | null;
+          business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["accounts"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["accounts"]["Row"]>
@@ -46,7 +47,7 @@ export type Database = {
           id: string; name: string; code: string | null; pin_no: string | null; credit_limit: number | null;
           credit_limit_currency: string | null; currency: string; billing_address: string | null;
           delivery_address: string | null; email: string | null; phone: string | null;
-          created_at: string; updated_at: string | null;
+          created_at: string; updated_at: string | null; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["customers"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["customers"]["Row"]>
@@ -56,7 +57,7 @@ export type Database = {
         Row: {
           id: string; name: string; code: string | null; currency: string; address: string | null;
           contact_name: string | null; email: string | null; phone: string | null;
-          created_at: string; updated_at: string | null;
+          created_at: string; updated_at: string | null; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["suppliers"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["suppliers"]["Row"]>
@@ -71,7 +72,7 @@ export type Database = {
           consignee: string | null; notify_party: string | null; packages: string | null;
           weight_kg: number | null; container_no_size: string | null; volume_cbm: number | null;
           commodity_details: string | null; created_by: string | null; created_at: string; updated_at: string | null;
-          bank_account_id: string | null;
+          bank_account_id: string | null; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["sales_quotes"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["sales_quotes"]["Row"]>
@@ -80,7 +81,7 @@ export type Database = {
       sales_quote_line_items: {
         Row: {
           id: string; quote_id: string; description: string; quantity: number; unit_price: number;
-          tax_rate_pct: number; amount: number; sort_order: number; created_at: string;
+          tax_rate_pct: number; amount: number; sort_order: number; created_at: string; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["sales_quote_line_items"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["sales_quote_line_items"]["Row"]>
@@ -95,7 +96,7 @@ export type Database = {
           consignee: string | null; notify_party: string | null; packages: string | null;
           weight_kg: number | null; container_no_size: string | null; volume_cbm: number | null;
           commodity_details: string | null; created_by: string | null; created_at: string; updated_at: string | null;
-          bank_account_id: string | null;
+          bank_account_id: string | null; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["sales_invoices"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["sales_invoices"]["Row"]>
@@ -104,7 +105,7 @@ export type Database = {
       sales_invoice_line_items: {
         Row: {
           id: string; invoice_id: string; description: string; quantity: number; unit_price: number;
-          tax_rate_pct: number; amount: number; sort_order: number; created_at: string;
+          tax_rate_pct: number; amount: number; sort_order: number; created_at: string; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["sales_invoice_line_items"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["sales_invoice_line_items"]["Row"]>
@@ -114,7 +115,7 @@ export type Database = {
         Row: {
           id: string; number: string; supplier_id: string; issue_date: string; due_date: string | null;
           status: string; currency: string; notes: string | null; created_by: string | null;
-          created_at: string; updated_at: string | null;
+          created_at: string; updated_at: string | null; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["purchase_invoices"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["purchase_invoices"]["Row"]>
@@ -123,7 +124,7 @@ export type Database = {
       purchase_invoice_line_items: {
         Row: {
           id: string; purchase_invoice_id: string; description: string; quantity: number; unit_price: number;
-          tax_rate_pct: number; amount: number; sort_order: number; created_at: string;
+          tax_rate_pct: number; amount: number; sort_order: number; created_at: string; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["purchase_invoice_line_items"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["purchase_invoice_line_items"]["Row"]>
@@ -133,7 +134,7 @@ export type Database = {
         Row: {
           id: string; reference: string; date: string; customer_id: string | null; invoice_id: string | null;
           account_id: string; amount: number; currency: string; notes: string | null;
-          created_by: string | null; created_at: string;
+          created_by: string | null; created_at: string; business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["receipts"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["receipts"]["Row"]>
@@ -144,6 +145,7 @@ export type Database = {
           id: string; reference: string; date: string; supplier_id: string | null;
           purchase_invoice_id: string | null; account_id: string; amount: number; currency: string;
           notes: string | null; category: string | null; created_by: string | null; created_at: string;
+          business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["erp_payments"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["erp_payments"]["Row"]>
@@ -170,6 +172,7 @@ export type Database = {
           sales_quote_id: string | null; sales_invoice_id: string | null;
           r2_key: string; filename: string; content_type: string | null; size_bytes: number | null;
           notes: string | null; uploaded_by: string | null; created_at: string; updated_at: string | null;
+          business_id: string | null;
         }
         Insert: Partial<Database["public"]["Tables"]["documents"]["Row"]>
         Update: Partial<Database["public"]["Tables"]["documents"]["Row"]>
@@ -471,6 +474,18 @@ export type Database = {
           area: string | null
           business_category: string | null
           business_name: string
+          business_type: string | null
+          onboarding_completed: boolean
+          kra_pin: string | null
+          business_phone: string | null
+          business_email: string | null
+          website: string | null
+          bank_name: string | null
+          branch: string | null
+          kes_account: string | null
+          usd_account: string | null
+          swift_code: string | null
+          locations: string | null
           cashflow_alert_sent_at: string | null
           city: string | null
           county: string | null
@@ -493,6 +508,18 @@ export type Database = {
           area?: string | null
           business_category?: string | null
           business_name: string
+          business_type?: string | null
+          onboarding_completed?: boolean
+          kra_pin?: string | null
+          business_phone?: string | null
+          business_email?: string | null
+          website?: string | null
+          bank_name?: string | null
+          branch?: string | null
+          kes_account?: string | null
+          usd_account?: string | null
+          swift_code?: string | null
+          locations?: string | null
           cashflow_alert_sent_at?: string | null
           city?: string | null
           county?: string | null
@@ -515,6 +542,18 @@ export type Database = {
           area?: string | null
           business_category?: string | null
           business_name?: string
+          business_type?: string | null
+          onboarding_completed?: boolean
+          kra_pin?: string | null
+          business_phone?: string | null
+          business_email?: string | null
+          website?: string | null
+          bank_name?: string | null
+          branch?: string | null
+          kes_account?: string | null
+          usd_account?: string | null
+          swift_code?: string | null
+          locations?: string | null
           cashflow_alert_sent_at?: string | null
           city?: string | null
           county?: string | null

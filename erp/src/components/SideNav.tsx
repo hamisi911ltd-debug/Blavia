@@ -1,22 +1,19 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  House, Wallet, Users, FileBarChart2,
-  PieChart, Settings, LogOut, ArrowUpRight, ChevronsUpDown,
-  Landmark, FileText, X, Receipt, CreditCard,
-  Calculator, ChevronDown, FolderOpen, Boxes, LineChart, type LucideIcon,
+  House, Settings, LogOut, ArrowUpRight, ChevronsUpDown, X, ChevronDown, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/components/ui/use-toast";
+import { getBusinessType } from "@/lib/businessTypes";
+import { NAV_REGISTRY, GROUP_META } from "@/lib/navRegistry";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Served from public/branding/ (not an ES import) so Settings can repoint
-// companies.logo_url at a different file later without a rebuild.
-const logo = "/branding/speedmove-logo.png";
+const defaultLogo = "/branding/speedmove-logo.png";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 type NavGroup = { group: string; label: string; icon: LucideIcon; children: NavItem[] };
@@ -24,50 +21,7 @@ type NavEntry = NavItem | NavGroup;
 
 const isGroup = (entry: NavEntry): entry is NavGroup => "group" in entry;
 
-// Speedmove ERP nav. Payroll, M-Pesa Setup, Tax Center, and the old
-// Invoices/Receivables/Payables links are intentionally left out — this is
-// now a freight-forwarding ERP/accounting app, not a payroll/M-Pesa app. Those
-// pages still exist as files (src/pages/Payroll.tsx, MpesaSettings.tsx,
-// Tax.tsx, Invoices.tsx, Receivables.tsx, Payables.tsx) and their routes
-// still work if visited directly — they're just unlinked from navigation.
-// Everything is grouped into disclosures so the whole nav fits one viewport
-// without an inner scrollbar; Settings/Company & FX Rates live in the
-// account menu at the bottom instead of taking a top-level row.
-const links: NavEntry[] = [
-  { to: "/home", label: "Dashboard", icon: House, end: true },
-  {
-    group: "sales",
-    label: "Sales",
-    icon: Calculator,
-    children: [
-      { to: "/customers", label: "Customers", icon: Users },
-      { to: "/quotes", label: "Sales Quotes", icon: FileText },
-      { to: "/invoices/erp", label: "Sales Invoices", icon: FileText },
-      { to: "/receipts", label: "Receipts", icon: Receipt },
-    ],
-  },
-  {
-    group: "operations",
-    label: "Operations",
-    icon: Boxes,
-    children: [
-      { to: "/documents", label: "Documents", icon: FolderOpen },
-      { to: "/accounts", label: "Bank & Cash Accounts", icon: Landmark },
-      { to: "/payments", label: "Payments", icon: CreditCard },
-    ],
-  },
-  {
-    group: "insights",
-    label: "Insights",
-    icon: LineChart,
-    children: [
-      { to: "/reports", label: "Reports", icon: FileBarChart2 },
-      { to: "/analytics", label: "Analytics", icon: PieChart },
-    ],
-  },
-];
-
-const storageKey = (group: string) => `speedmove.sidenav.${group}`;
+const storageKey = (group: string) => `blavia.sidenav.${group}`;
 
 const readStoredOpen = (group: string) => {
   try {
@@ -95,6 +49,26 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const businessType = getBusinessType(business?.business_type);
+
+  // Nav is derived from the business type's enabled modules (businessTypes.ts
+  // + navRegistry.ts), not a hardcoded list — a Restaurant never sees
+  // Payroll/Quotes links, a Logistics business sees the full Sales group,
+  // etc. Grouped into disclosures (Sales/Operations/Insights) so a type with
+  // every module enabled still fits one viewport without an inner scrollbar.
+  const links: NavEntry[] = [
+    { to: "/home", label: "Dashboard", icon: House, end: true },
+    ...(["sales", "operations", "insights"] as const)
+      .map((groupKey) => {
+        const children = NAV_REGISTRY
+          .filter((item) => item.group === groupKey && businessType.modules.includes(item.module))
+          .map((item) => ({ to: item.to, label: item.label(businessType.terms), icon: item.icon }));
+        if (children.length === 0) return null;
+        return { group: groupKey, label: GROUP_META[groupKey].label, icon: GROUP_META[groupKey].icon, children };
+      })
+      .filter((g): g is NavGroup => g !== null),
+  ];
+
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       links.filter(isGroup).map((g) => [g.group, readStoredOpen(g.group)])
@@ -112,6 +86,7 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
       active.forEach((g) => { next[g.group] = true; });
       return next;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   const toggleGroup = (group: string) => {
@@ -136,6 +111,7 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
     fullName?.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase()
     || (user?.email?.[0]?.toUpperCase() ?? "U");
   const displayName = businessName ?? fullName ?? user?.email ?? "User";
+  const logoSrc = business?.logo_url || defaultLogo;
 
   const renderLink = ({ to, label, icon: Icon, end }: NavItem, nested = false) => (
     <NavLink
@@ -181,14 +157,14 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
               <img
-                src={logo}
-                alt="Speedmove"
+                src={logoSrc}
+                alt={businessName ?? "Logo"}
                 className="h-full w-full object-contain"
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[13.5px] font-bold leading-tight text-white">Speedmove</p>
-              <p className="truncate text-[10.5px] font-medium uppercase tracking-wider text-sidebar-foreground/60">Logistics ERP</p>
+              <p className="truncate text-[13.5px] font-bold leading-tight text-white">{businessName ?? "Blavia"}</p>
+              <p className="truncate text-[10.5px] font-medium uppercase tracking-wider text-sidebar-foreground/60">{businessType.label}</p>
             </div>
           </div>
           <button
@@ -271,8 +247,8 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
                 Settings
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => { handleNavClick(); navigate("/settings/company"); }}>
-                <Wallet className="mr-2 h-4 w-4" />
-                Company & FX Rates
+                <Settings className="mr-2 h-4 w-4" />
+                Company & Branding
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>

@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { RequireModule } from "@/components/RequireModule";
 import { LoadingSplash } from "@/components/LoadingSplash";
 import Login from "./pages/Login.tsx";
 import Signup from "./pages/Signup.tsx";
@@ -30,7 +31,7 @@ import Legal from "./pages/Legal.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 // Speedmove ERP pages
-import ErpDashboard from "./pages/erp/ErpDashboard.tsx";
+import DashboardRouter from "./pages/erp/dashboards/DashboardRouter.tsx";
 import Customers from "./pages/erp/Customers.tsx";
 import CustomerDetail from "./pages/erp/CustomerDetail.tsx";
 import Accounts from "./pages/erp/Accounts.tsx";
@@ -77,18 +78,18 @@ const App = () => (
 
             {/* Protected */}
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
-            <Route path="/home" element={<ProtectedRoute><ErpDashboard /></ProtectedRoute>} />
-            <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
-            <Route path="/payments" element={<ProtectedRoute><ErpPayments /></ProtectedRoute>} />
-            <Route path="/payroll" element={<ProtectedRoute><Payroll /></ProtectedRoute>} />
-            <Route path="/tax" element={<ProtectedRoute><Tax /></ProtectedRoute>} />
-            <Route path="/reports" element={<ProtectedRoute><ErpReports /></ProtectedRoute>} />
+            <Route path="/home" element={<ProtectedRoute><DashboardRouter /></ProtectedRoute>} />
+            <Route path="/analytics" element={<ProtectedRoute><RequireModule module="analytics"><Analytics /></RequireModule></ProtectedRoute>} />
+            <Route path="/payments" element={<ProtectedRoute><RequireModule module="payments"><ErpPayments /></RequireModule></ProtectedRoute>} />
+            <Route path="/payroll" element={<ProtectedRoute><RequireModule module="payroll"><Payroll /></RequireModule></ProtectedRoute>} />
+            <Route path="/tax" element={<ProtectedRoute><RequireModule module="tax"><Tax /></RequireModule></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute><RequireModule module="reports"><ErpReports /></RequireModule></ProtectedRoute>} />
             <Route path="/balance-sheet" element={<ProtectedRoute><BalanceSheet /></ProtectedRoute>} />
-            <Route path="/scheduled-expenses" element={<ProtectedRoute><ScheduledExpenses /></ProtectedRoute>} />
+            <Route path="/scheduled-expenses" element={<ProtectedRoute><RequireModule module="scheduledExpenses"><ScheduledExpenses /></RequireModule></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="/settings/company" element={<ProtectedRoute><ErpSettings /></ProtectedRoute>} />
-            <Route path="/mpesa-settings" element={<ProtectedRoute><MpesaSettings /></ProtectedRoute>} />
-            <Route path="/email-settings" element={<ProtectedRoute><EmailSettings /></ProtectedRoute>} />
+            <Route path="/mpesa-settings" element={<ProtectedRoute><RequireModule module="mpesaSettings"><MpesaSettings /></RequireModule></ProtectedRoute>} />
+            <Route path="/email-settings" element={<ProtectedRoute><RequireModule module="emailSettings"><EmailSettings /></RequireModule></ProtectedRoute>} />
 
             {/* Legacy invoice routes — kept as files, unlinked from nav (superseded by the ERP routes below) */}
             <Route path="/invoices/legacy" element={<ProtectedRoute><Invoices /></ProtectedRoute>} />
@@ -98,17 +99,17 @@ const App = () => (
             <Route path="/payables" element={<ProtectedRoute><Payables /></ProtectedRoute>} />
 
             {/* Speedmove ERP routes */}
-            <Route path="/customers" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
-            <Route path="/customers/:id" element={<ProtectedRoute><CustomerDetail /></ProtectedRoute>} />
-            <Route path="/accounts" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
-            <Route path="/quotes" element={<ProtectedRoute><SalesQuotes /></ProtectedRoute>} />
-            <Route path="/quotes/new" element={<ProtectedRoute><SalesQuoteForm /></ProtectedRoute>} />
-            <Route path="/quotes/:id/edit" element={<ProtectedRoute><SalesQuoteForm /></ProtectedRoute>} />
-            <Route path="/invoices/erp" element={<ProtectedRoute><SalesInvoices /></ProtectedRoute>} />
-            <Route path="/invoices/erp/new" element={<ProtectedRoute><SalesInvoiceForm /></ProtectedRoute>} />
-            <Route path="/invoices/erp/:id" element={<ProtectedRoute><SalesInvoiceDetail /></ProtectedRoute>} />
-            <Route path="/receipts" element={<ProtectedRoute><Receipts /></ProtectedRoute>} />
-            <Route path="/documents" element={<ProtectedRoute><Documents /></ProtectedRoute>} />
+            <Route path="/customers" element={<ProtectedRoute><RequireModule module="customers"><Customers /></RequireModule></ProtectedRoute>} />
+            <Route path="/customers/:id" element={<ProtectedRoute><RequireModule module="customers"><CustomerDetail /></RequireModule></ProtectedRoute>} />
+            <Route path="/accounts" element={<ProtectedRoute><RequireModule module="accounts"><Accounts /></RequireModule></ProtectedRoute>} />
+            <Route path="/quotes" element={<ProtectedRoute><RequireModule module="salesQuotes"><SalesQuotes /></RequireModule></ProtectedRoute>} />
+            <Route path="/quotes/new" element={<ProtectedRoute><RequireModule module="salesQuotes"><SalesQuoteForm /></RequireModule></ProtectedRoute>} />
+            <Route path="/quotes/:id/edit" element={<ProtectedRoute><RequireModule module="salesQuotes"><SalesQuoteForm /></RequireModule></ProtectedRoute>} />
+            <Route path="/invoices/erp" element={<ProtectedRoute><RequireModule module="salesInvoices"><SalesInvoices /></RequireModule></ProtectedRoute>} />
+            <Route path="/invoices/erp/new" element={<ProtectedRoute><RequireModule module="salesInvoices"><SalesInvoiceForm /></RequireModule></ProtectedRoute>} />
+            <Route path="/invoices/erp/:id" element={<ProtectedRoute><RequireModule module="salesInvoices"><SalesInvoiceDetail /></RequireModule></ProtectedRoute>} />
+            <Route path="/receipts" element={<ProtectedRoute><RequireModule module="receipts"><Receipts /></RequireModule></ProtectedRoute>} />
+            <Route path="/documents" element={<ProtectedRoute><RequireModule module="documents"><Documents /></RequireModule></ProtectedRoute>} />
 
             {/* Legacy redirects */}
             <Route path="/dashboard" element={<Navigate to="/home" replace />} />
