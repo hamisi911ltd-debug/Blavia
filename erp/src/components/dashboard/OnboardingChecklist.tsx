@@ -14,7 +14,7 @@ interface ChecklistItem {
   done: boolean;
 }
 
-const dismissKey = (businessId: string) => `speedmove_onboarding_dismissed_${businessId}`;
+const dismissKey = (businessId: string) => `blavia_onboarding_dismissed_${businessId}`;
 
 export const OnboardingChecklist = () => {
   const { business } = useAuth();
@@ -64,7 +64,7 @@ export const OnboardingChecklist = () => {
     <Card className="border border-primary/20 bg-primary/5 p-5 shadow-card">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Get started with Speedmove ERP</h3>
+          <h3 className="text-sm font-semibold text-foreground">Get started with Blavia Finance</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">{remaining} step{remaining !== 1 ? "s" : ""} left</p>
         </div>
         <button onClick={dismiss} className="text-muted-foreground hover:text-foreground" aria-label="Dismiss">

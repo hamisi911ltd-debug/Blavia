@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Eye, EyeOff, Users, FileText, Receipt, BarChart3 } from "lucide-react";
 
-const logo = "/branding/speedmove-logo.png";
+const logo = "/branding/blavia-logo.png";
 
 const FEATURES = [
   { icon: Users, text: "Customers & suppliers in one place" },
@@ -102,13 +102,13 @@ const Login = () => {
         />
 
         <div className="relative flex items-center gap-3">
-          <img src={logo} alt="Speedmove" className="h-11 w-auto rounded-md bg-white/95 p-1.5" />
-          <span className="text-lg font-bold tracking-tight text-white">Speedmove ERP</span>
+          <img src={logo} alt="Blavia Finance" className="h-11 w-auto rounded-md bg-white/95 p-1.5" />
+          <span className="text-lg font-bold tracking-tight text-white">Blavia Finance</span>
         </div>
 
         <div className="relative space-y-8">
           <h2 className="max-w-sm text-3xl font-bold leading-tight text-white">
-            Run Speedmove Logistics on one system.
+            Run any business on one system.
           </h2>
           <ul className="space-y-4">
             {FEATURES.map(({ icon: Icon, text }) => (
@@ -122,7 +122,7 @@ const Login = () => {
           </ul>
         </div>
 
-        <p className="relative text-xs text-white/40">© {new Date().getFullYear()} Speedmove Logistics</p>
+        <p className="relative text-xs text-white/40">© {new Date().getFullYear()} Blavia Finance</p>
       </div>
 
       {/* Form panel */}
@@ -130,12 +130,12 @@ const Login = () => {
         <div className="w-full max-w-sm space-y-7">
           {/* Logo shown here only when the brand panel is hidden (mobile) */}
           <div className="flex flex-col items-center gap-3 text-center md:hidden">
-            <img src={logo} alt="Speedmove" className="h-12 w-auto rounded-md border bg-white p-1.5" />
+            <img src={logo} alt="Blavia Finance" className="h-12 w-auto rounded-md border bg-white p-1.5" />
           </div>
 
           <div className="space-y-1.5 text-center md:text-left">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Sign in</h1>
-            <p className="text-sm text-muted-foreground">Welcome back to Speedmove ERP.</p>
+            <p className="text-sm text-muted-foreground">Welcome back to Blavia Finance.</p>
           </div>
 
           {!showForgot ? (

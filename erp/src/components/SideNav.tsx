@@ -13,7 +13,7 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const defaultLogo = "/branding/speedmove-logo.png";
+const defaultLogo = "/branding/blavia-logo.png";
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 type NavGroup = { group: string; label: string; icon: LucideIcon; children: NavItem[] };
@@ -163,7 +163,7 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[13.5px] font-bold leading-tight text-white">{businessName ?? "Blavia"}</p>
+              <p className="truncate text-[13.5px] font-bold leading-tight text-white">{businessName ?? "Blavia Finance"}</p>
               <p className="truncate text-[10.5px] font-medium uppercase tracking-wider text-sidebar-foreground/60">{businessType.label}</p>
             </div>
           </div>

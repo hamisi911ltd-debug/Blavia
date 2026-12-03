@@ -155,7 +155,7 @@ export default function Analytics() {
       expenses: Math.round(f.forecastExpenses), net: Math.round(f.forecastNet),
       projected_balance: Math.round(f.forecastBalance),
     }));
-    toCsv([...out, ...fc], `speedmove-cashflow-${format(new Date(), "yyyy-MM-dd")}.csv`);
+    toCsv([...out, ...fc], `blavia-cashflow-${format(new Date(), "yyyy-MM-dd")}.csv`);
   };
 
   return (

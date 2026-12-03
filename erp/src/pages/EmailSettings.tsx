@@ -142,7 +142,7 @@ const EmailSettings = () => {
             <div className="rounded-xl border bg-card p-6 space-y-4">
               <h2 className="font-semibold flex items-center gap-2">
                 <Mail className="h-4 w-4 text-primary" />
-                Your Speedmove ERP inbound address
+                Your Blavia Finance inbound address
               </h2>
               <p className="text-sm text-muted-foreground">
                 Emails sent or forwarded to this address are automatically scanned for payment

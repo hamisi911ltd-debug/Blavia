@@ -524,7 +524,7 @@ const InvoiceDetail = () => {
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              Powered by <span className="font-semibold text-sidebar">Speedmove ERP</span>
+              Powered by <span className="font-semibold text-sidebar">Blavia Finance</span>
             </p>
           </div>
         </div>

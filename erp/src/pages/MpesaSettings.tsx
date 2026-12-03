@@ -144,7 +144,7 @@ const MpesaSettings = () => {
         setC2bRegisteredAt(new Date().toISOString());
         toast({
           title: "C2B callbacks registered!",
-          description: "Safaricom will now notify Speedmove ERP of every Paybill/Till payment.",
+          description: "Safaricom will now notify Blavia Finance of every Paybill/Till payment.",
         });
       }
     } catch (err: any) {
@@ -338,7 +338,7 @@ const MpesaSettings = () => {
                 <span className="text-xs text-muted-foreground font-normal">(Paybill/Till payment notifications)</span>
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Tells Safaricom where to send notifications whenever a customer pays your Paybill or Till directly — Speedmove ERP then matches the payment to an invoice automatically.
+                Tells Safaricom where to send notifications whenever a customer pays your Paybill or Till directly — Blavia Finance then matches the payment to an invoice automatically.
               </p>
             </div>
             {c2bRegistered && (

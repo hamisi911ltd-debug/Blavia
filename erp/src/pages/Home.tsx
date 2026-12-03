@@ -379,7 +379,7 @@ const Home = () => {
         {/* Team & account */}
         <InfoCard
           title="Team & account"
-          description="Who runs this business on Speedmove ERP"
+          description="Who runs this business on Blavia Finance"
           action={{ label: "Manage payroll", to: "/payroll?tab=employees" }}
         >
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

@@ -378,7 +378,7 @@ export const AppShell = ({ children }: AppShellProps) => {
                   {/* Footer */}
                   <div className="border-t border-border px-4 py-2.5">
                     <p className="text-[10px] text-muted-foreground text-center">
-                      Alerts refresh on every page load · Powered by Speedmove ERP
+                      Alerts refresh on every page load · Powered by Blavia Finance
                     </p>
                   </div>
                 </div>

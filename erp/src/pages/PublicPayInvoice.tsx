@@ -111,7 +111,7 @@ const PublicPayInvoice = () => {
               <div className="mt-6 bg-green-50 rounded-xl p-4">
                 <p className="text-2xl font-bold text-green-700">{formatCurrency(invoice.total)}</p>
               </div>
-              <p className="text-xs text-gray-400 mt-6">Powered by Speedmove ERP</p>
+              <p className="text-xs text-gray-400 mt-6">Powered by Blavia Finance</p>
             </div>
           ) : (
             <>
@@ -139,7 +139,7 @@ const PublicPayInvoice = () => {
           )}
         </div>
 
-        <p className="text-center text-xs text-gray-400 mt-6">Powered by Speedmove ERP</p>
+        <p className="text-center text-xs text-gray-400 mt-6">Powered by Blavia Finance</p>
       </div>
     </div>
   );

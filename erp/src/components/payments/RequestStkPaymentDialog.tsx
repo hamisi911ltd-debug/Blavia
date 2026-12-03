@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Props {
   open: boolean;
@@ -23,7 +24,13 @@ const normalizePhone = (raw: string) => {
   return p;
 };
 
+const toAccountReference = (name: string | undefined) => {
+  const cleaned = (name || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return cleaned.slice(0, 12) || "BLAVIA";
+};
+
 export const RequestStkPaymentDialog = ({ open, onOpenChange, businessId, onCompleted }: Props) => {
+  const { business } = useAuth();
   const [amount, setAmount] = useState("");
   const [phone, setPhone] = useState("");
   const [description, setDescription] = useState("");
@@ -65,8 +72,8 @@ export const RequestStkPaymentDialog = ({ open, onOpenChange, businessId, onComp
         business_id: businessId,
         phone_number: formattedPhone,
         amount: amt,
-        account_reference: "SPEEDMOVE",
-        transaction_desc: description.trim() || "Payment via Speedmove ERP",
+        account_reference: toAccountReference(business?.business_name),
+        transaction_desc: description.trim() || "Payment via Blavia Finance",
       },
     });
 

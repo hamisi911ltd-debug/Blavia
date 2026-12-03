@@ -334,7 +334,7 @@ const Settings = () => {
           <SectionHeader
             icon={Mail}
             title="Contact & Notifications"
-            description="How Speedmove ERP reaches you with reports and alerts."
+            description="How Blavia Finance reaches you with reports and alerts."
           />
 
           <div className="space-y-4">

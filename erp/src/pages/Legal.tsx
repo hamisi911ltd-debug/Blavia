@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-const logo = "/branding/speedmove-logo.png";
+const logo = "/branding/blavia-logo.png";
 
 const BRAND = "#0d1f2d";
 const GOLD_TEXT = "#B8860B";
@@ -20,8 +20,8 @@ const Legal = () => {
       <header className="border-b px-6 py-5 md:px-10" style={{ borderColor: `${BRAND}15` }}>
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src={logo} alt="Speedmove ERP" className="h-7 w-auto" />
-            <span className="text-base font-bold tracking-tight" style={{ color: BRAND }}>Speedmove ERP</span>
+            <img src={logo} alt="Blavia Finance" className="h-7 w-auto" />
+            <span className="text-base font-bold tracking-tight" style={{ color: BRAND }}>Blavia Finance</span>
           </Link>
           <Link to="/" className="flex items-center gap-1.5 text-sm font-medium hover:underline" style={{ color: BRAND }}>
             <ArrowLeft className="h-4 w-4" /> Back
@@ -44,15 +44,15 @@ const Legal = () => {
 
           <Section title="1. Who we are">
             <p>
-              Speedmove ERP is operated by Speedmove Logistics, based in Nairobi, Kenya ("Speedmove ERP," "we," "us"). Speedmove ERP is
-              a financial management platform built for Kenyan small and medium businesses, covering
-              invoicing, M-Pesa reconciliation, payroll, tax, and financial reporting.
+              Blavia Finance is operated by Blavia Finance, based in Nairobi, Kenya ("Blavia Finance," "we," "us"). Blavia Finance is
+              a financial management platform for small and medium businesses across every type of business,
+              covering invoicing, M-Pesa reconciliation, payroll, tax, and financial reporting.
             </p>
-            <p>Contact: accounts@speedmovelogistics.com</p>
+            <p>Contact: accounts@blaviafinance.com</p>
           </Section>
 
           <Section title="2. What data we collect">
-            <p><strong className="text-foreground">Account &amp; business data</strong> — name, email, phone number, business name, business category, address, and login credentials.</p>
+            <p><strong className="text-foreground">Account &amp; business data</strong> — name, email, phone number, business name, business type, business category, address, and login credentials.</p>
             <p><strong className="text-foreground">Financial data</strong> — invoices, payments, transactions, contacts, and categories you create; M-Pesa transaction data via Safaricom's Daraja API once you connect your till/paybill; balance sheet, asset, liability, and budget data.</p>
             <p><strong className="text-foreground">Payroll data</strong> — employee names, ID/KRA PIN numbers, salaries, and other data required to run payroll and generate payslips.</p>
             <p><strong className="text-foreground">Usage data</strong> — log data, device/browser information, and interactions with the in-app assistant.</p>
@@ -64,7 +64,7 @@ const Legal = () => {
           </Section>
 
           <Section title="4. Who we share data with">
-            <p>We use third-party processors, each receiving only what's necessary for its function: Supabase (database, authentication, hosting), Safaricom Daraja API (payments), Resend (transactional email), OpenAI (in-app assistant), AWS (application hosting), and n8n (workflow automation, e.g. invoice ingestion).</p>
+            <p>We use third-party processors, each receiving only what's necessary for its function: Cloudflare (database, storage, hosting), Safaricom Daraja API (payments), Resend (transactional email), OpenAI (in-app assistant), and n8n (workflow automation, e.g. invoice ingestion).</p>
             <p>We do not share your data with other businesses on the platform — each business's data is isolated.</p>
           </Section>
 
@@ -73,19 +73,19 @@ const Legal = () => {
           </Section>
 
           <Section title="6. Your rights">
-            <p>Under Kenya's Data Protection Act, 2019, you can request access to, correction of, or deletion of your personal data, object to certain processing, and lodge a complaint with the Office of the Data Protection Commissioner (ODPC). Contact accounts@speedmovelogistics.com to exercise these rights.</p>
+            <p>Under Kenya's Data Protection Act, 2019, you can request access to, correction of, or deletion of your personal data, object to certain processing, and lodge a complaint with the Office of the Data Protection Commissioner (ODPC). Contact accounts@blaviafinance.com to exercise these rights.</p>
           </Section>
 
           <Section title="7. Security">
-            <p>We use encrypted connections, row-level security enforcing isolation between businesses, and access controls on sensitive credentials. No system is 100% secure — please use a strong, unique password.</p>
+            <p>We use encrypted connections, access controls that isolate each business's data from every other business, and restrictions on sensitive credentials. No system is 100% secure — please use a strong, unique password.</p>
           </Section>
 
           <Section title="8. Children's data">
-            <p>Speedmove ERP is a business tool not directed at or intended for use by children. We do not knowingly collect data from anyone under 18.</p>
+            <p>Blavia Finance is a business tool not directed at or intended for use by children. We do not knowingly collect data from anyone under 18.</p>
           </Section>
 
           <Section title="9. Changes to this policy">
-            <p>We may update this policy as Speedmove ERP evolves. Material changes will be communicated by email or in-app notice before they take effect.</p>
+            <p>We may update this policy as Blavia Finance evolves. Material changes will be communicated by email or in-app notice before they take effect.</p>
           </Section>
         </section>
 
@@ -94,11 +94,11 @@ const Legal = () => {
           <h2 className="text-xl font-bold" style={{ color: BRAND }}>Terms of Service</h2>
 
           <Section title="1. Acceptance of terms">
-            <p>By creating a Speedmove ERP account, you agree to these Terms of Service and the Privacy Policy above. If creating an account on behalf of a business, you confirm you have authority to bind that business.</p>
+            <p>By creating a Blavia Finance account, you agree to these Terms of Service and the Privacy Policy above. If creating an account on behalf of a business, you confirm you have authority to bind that business.</p>
           </Section>
 
           <Section title="2. The service">
-            <p>Speedmove ERP provides invoicing, M-Pesa reconciliation, payroll processing, tax compliance support, and financial reporting for Kenyan SMEs. Speedmove ERP is a software tool, not an accounting firm, law firm, or tax advisory service.</p>
+            <p>Blavia Finance provides invoicing, M-Pesa reconciliation, payroll processing, tax compliance support, and financial reporting for small and medium businesses of any type. Blavia Finance is a software tool, not an accounting firm, law firm, or tax advisory service.</p>
           </Section>
 
           <Section title="3. Your responsibilities">
@@ -106,19 +106,19 @@ const Legal = () => {
           </Section>
 
           <Section title="4. Payments and third-party services">
-            <p>Speedmove ERP integrates with Safaricom's M-Pesa Daraja API. We're not responsible for outages, errors, or changes made by this or other third parties. Transaction fees charged by Safaricom or other processors are separate from any Speedmove ERP subscription fee.</p>
+            <p>Blavia Finance integrates with Safaricom's M-Pesa Daraja API. We're not responsible for outages, errors, or changes made by this or other third parties. Transaction fees charged by Safaricom or other processors are separate from any Blavia Finance subscription fee.</p>
           </Section>
 
           <Section title="5. Payroll & tax accuracy disclaimer">
-            <p>Speedmove ERP calculates PAYE and other statutory deductions based on configured tax rules, which can change. You're responsible for verifying payroll and tax calculations before relying on them for filing or payment.</p>
+            <p>Blavia Finance calculates PAYE and other statutory deductions based on configured tax rules, which can change. You're responsible for verifying payroll and tax calculations before relying on them for filing or payment.</p>
           </Section>
 
           <Section title="6. Data isolation">
-            <p>Each business's data on Speedmove ERP is isolated from every other business. We do not permit cross-business visibility of financial, payroll, or customer data.</p>
+            <p>Each business's data on Blavia Finance is isolated from every other business. We do not permit cross-business visibility of financial, payroll, or customer data.</p>
           </Section>
 
           <Section title="7. Limitation of liability">
-            <p>Speedmove ERP is provided "as is." To the maximum extent permitted by Kenyan law, Speedmove ERP and Speedmove Logistics are not liable for indirect, incidental, or consequential damages arising from use of the service — including financial losses from tax penalties, missed filings, or payment errors — except where such loss results directly from our negligence or breach of these terms.</p>
+            <p>Blavia Finance is provided "as is." To the maximum extent permitted by Kenyan law, Blavia Finance is not liable for indirect, incidental, or consequential damages arising from use of the service — including financial losses from tax penalties, missed filings, or payment errors — except where such loss results directly from our negligence or breach of these terms.</p>
           </Section>
 
           <Section title="8. Termination">
@@ -134,7 +134,7 @@ const Legal = () => {
           </Section>
 
           <Section title="11. Contact">
-            <p>Questions about these terms: accounts@speedmovelogistics.com</p>
+            <p>Questions about these terms: accounts@blaviafinance.com</p>
           </Section>
         </section>
       </main>

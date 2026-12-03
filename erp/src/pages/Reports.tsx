@@ -224,7 +224,7 @@ const Reports = () => {
   const onEmail = () => {
     const subj = encodeURIComponent(`${current.title} — ${label}`);
     const body = encodeURIComponent(
-      `Please find the ${current.title} for ${label} (${subtitle}) attached.\n\n— Speedmove ERP Finance`,
+      `Please find the ${current.title} for ${label} (${subtitle}) attached.\n\n— Blavia Finance`,
     );
     window.location.href = `mailto:?subject=${subj}&body=${body}`;
   };

@@ -189,7 +189,7 @@ export const AddPayableDialog = ({ open, onOpenChange, businessId, onSaved }: Pr
               placeholder="e.g. 123456"
             />
             <p className="text-xs text-muted-foreground">
-              Lets you pay this bill straight from Speedmove ERP via M-Pesa Buy Goods (B2B).
+              Lets you pay this bill straight from Blavia Finance via M-Pesa Buy Goods (B2B).
             </p>
           </div>
           <div className="space-y-2">

@@ -15,7 +15,7 @@ import { BUSINESS_CATEGORIES } from "@/lib/taxRules";
 import { getBusinessType } from "@/lib/businessTypes";
 import { BusinessTypePicker } from "@/components/onboarding/BusinessTypePicker";
 import { LogoUpload } from "@/components/onboarding/LogoUpload";
-const logo = "/branding/speedmove-logo.png";
+const logo = "/branding/blavia-logo.png";
 
 const BRAND = "#0d1f2d";
 const STEPS = ["Business type", "Business details", "Confirm"] as const;

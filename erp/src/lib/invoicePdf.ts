@@ -205,7 +205,7 @@ export async function renderInvoicePdfHtml(opts: InvoicePdfOptions): Promise<str
       <div class="letterhead-brand">
         <div class="letterhead-logo">${logoHtml}</div>
         <div class="letterhead-name-block">
-          <div class="company-name">${esc(company?.name ?? "Speedmove Logistics")}</div>
+          <div class="company-name">${esc(company?.name ?? "Your Business")}</div>
           <div class="pin-line">PIN NO (VAT NO): ${esc(company?.pin_no ?? "-")}</div>
         </div>
       </div>

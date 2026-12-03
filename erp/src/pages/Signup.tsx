@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Eye, EyeOff, Mail, RefreshCw } from "lucide-react";
-const logo = "/branding/speedmove-logo.png";
+const logo = "/branding/blavia-logo.png";
 
 const BRAND = "#0d1f2d";
 
@@ -78,7 +78,7 @@ const Signup = () => {
     return (
       <div className="flex min-h-screen items-center justify-center px-4 py-10" style={{ background: BRAND }}>
         <div className="w-full max-w-md space-y-6 text-center">
-          <img src={logo} alt="Speedmove" className="mx-auto h-11 w-auto rounded bg-white/90 p-1.5" />
+          <img src={logo} alt="Blavia Finance" className="mx-auto h-11 w-auto rounded bg-white/90 p-1.5" />
           <div className="rounded-xl border bg-white p-8 shadow-xl" style={{ borderColor: `${BRAND}20` }}>
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
               <Mail className="h-6 w-6 text-primary" />
@@ -86,7 +86,7 @@ const Signup = () => {
             <h1 className="mt-4 text-xl font-bold" style={{ color: BRAND }}>Check your email</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               We sent a confirmation link to <span className="font-medium text-foreground">{submittedEmail}</span>.
-              Click it to activate your account — you'll be taken straight into Speedmove ERP to finish setting up your business.
+              Click it to activate your account — you'll be taken straight into Blavia Finance to finish setting up your business.
             </p>
             <Button
               variant="outline"
@@ -119,9 +119,9 @@ const Signup = () => {
 
         {/* Logo + Header */}
         <div className="flex flex-col items-center gap-3">
-          <img src={logo} alt="Speedmove" className="h-11 w-auto rounded bg-white/90 p-1.5" />
+          <img src={logo} alt="Blavia Finance" className="h-11 w-auto rounded bg-white/90 p-1.5" />
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Create your Speedmove ERP account
+            Create your Blavia Finance account
           </h1>
           <p className="text-sm text-white/70">
             Manage payments, payroll, tax, and reports.
