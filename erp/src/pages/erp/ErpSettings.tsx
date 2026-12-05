@@ -25,12 +25,24 @@ const ErpSettings = () => {
 
   const load = async () => {
     const { data: c } = await supabase.from("companies").select("*").limit(1).maybeSingle();
-    setCompany((c as Company) ?? null);
+    if (c) {
+      setCompany(c as Company);
+    } else if (business?.id) {
+      // No company profile row yet for this business (e.g. it predates the
+      // multi-tenant migration, or onboarding's upsert didn't go through) —
+      // create one now instead of leaving the page stuck on "Loading…".
+      const { data: created } = await supabase
+        .from("companies")
+        .upsert({ id: business.id, name: business.business_name ?? "Your Business", currency: business.currency ?? "KES" } as any)
+        .select("*")
+        .maybeSingle();
+      setCompany((created as Company) ?? null);
+    }
     const { data: r } = await supabase.from("exchange_rates").select("*").order("date", { ascending: false });
     setRates((r as ExchangeRate[]) ?? []);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [business?.id]);
 
   const field = (key: keyof Company, value: string) => setCompany((c) => (c ? { ...c, [key]: value } as Company : c));
 

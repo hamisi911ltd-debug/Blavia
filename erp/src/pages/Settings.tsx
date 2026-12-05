@@ -20,6 +20,7 @@ import { supabase } from "@/lib/supabase";
 import { toast } from "@/components/ui/use-toast";
 import { BUSINESS_CATEGORIES } from "@/lib/taxRules";
 import { useNavigate } from "react-router-dom";
+import { uploadLogo } from "@/lib/branding";
 
 const KENYA_COUNTIES = [
   "Baringo","Bomet","Bungoma","Busia","Elgeyo-Marakwet","Embu","Garissa",
@@ -131,17 +132,10 @@ const Settings = () => {
     reader.readAsDataURL(file);
     setLogoUploading(true);
     try {
-      const fileExt = file.name.split(".").pop();
-      const filePath = `${business.id}.${fileExt}`;
-      const { error: uploadError } = await supabase.storage
-        .from("business-logos")
-        .upload(filePath, file, { upsert: true });
-      if (uploadError) throw uploadError;
-      const { data: { publicUrl } } = supabase.storage
-        .from("business-logos")
-        .getPublicUrl(filePath);
-      await supabase.from("businesses").update({ logo_url: publicUrl }).eq("id", business.id);
-      setLogoUrl(publicUrl);
+      const { url, error } = await uploadLogo(file);
+      if (error || !url) throw new Error(error ?? "Upload failed");
+      await supabase.from("businesses").update({ logo_url: url }).eq("id", business.id);
+      setLogoUrl(url);
       toast({ title: "Logo uploaded!" });
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
