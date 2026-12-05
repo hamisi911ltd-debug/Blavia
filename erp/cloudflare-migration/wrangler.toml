@@ -1,4 +1,4 @@
-name = "speedmove-api"
+name = "blavia-api"
 main = "workers/api.ts"
 compatibility_date = "2026-11-01"
 
