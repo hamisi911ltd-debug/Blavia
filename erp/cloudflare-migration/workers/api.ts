@@ -268,7 +268,15 @@ async function runQuery(
   });
   const orGroups = body.orGroups ?? [];
 
-  if (isTenantScoped) {
+  if (isProfiles) {
+    // A profile row is scoped by its own id, never by business_id — it IS
+    // the thing that declares which business a user belongs to, so gating
+    // it on an already-resolved business_id is a chicken-and-egg deadlock
+    // that would make it impossible for a brand-new user to ever bootstrap
+    // (their first profiles insert is exactly what sets business_id).
+    if (!userId) return { data: null, error: { message: "Not authenticated" } };
+    filters = [...filters, { col: "id", op: "eq", val: userId }];
+  } else if (isTenantScoped) {
     if (!businessId && table !== "businesses") {
       return { data: null, error: { message: "No business associated with this account yet" } };
     }
@@ -284,9 +292,6 @@ async function runQuery(
     } else {
       filters = [...filters, { col: "id", op: "eq", val: businessId }];
     }
-  } else if (isProfiles) {
-    if (!userId) return { data: null, error: { message: "Not authenticated" } };
-    filters = [...filters, { col: "id", op: "eq", val: userId }];
   }
 
   if (body.op === "insert" || body.op === "upsert") {
@@ -296,8 +301,28 @@ async function runQuery(
       const row = { ...item };
       // Force the tenant/ownership columns server-side — never trust the
       // client's payload for these, same reasoning as the filter rewrite above.
-      if (isTenantScoped) row.business_id = businessId;
-      if (isProfiles) row.id = userId;
+      if (isProfiles) {
+        row.id = userId;
+        if (businessId) {
+          // Already linked — a profile can't be moved to a different tenant.
+          row.business_id = businessId;
+        } else if (row.business_id) {
+          // Bootstrap: linking this (brand-new) profile to a business for
+          // the first time. Only allowed onto a business this user actually
+          // owns, so a crafted payload can't attach someone to another
+          // tenant's business_id and inherit its data access.
+          const owned = await env.DB.prepare("SELECT 1 FROM businesses WHERE id = ? AND owner_id = ?")
+            .bind(row.business_id, userId)
+            .first();
+          if (!owned) return { data: null, error: { message: "You don't own that business" } };
+        }
+      } else if (isTenantScoped) {
+        row.business_id = businessId;
+      } else if (isSelfScoped && !businessId && userId) {
+        // Bootstrap: creating this user's own first business — force
+        // ownership server-side rather than trusting the client's payload.
+        row.owner_id = userId;
+      }
       if (!row.id && cols.has("id") && !INTEGER_ID_TABLES.has(table)) row.id = crypto.randomUUID();
       if (cols.has("created_at") && !row.created_at) row.created_at = new Date().toISOString();
       if (cols.has("created_by") && !row.created_by && userId) row.created_by = userId;

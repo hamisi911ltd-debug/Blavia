@@ -155,16 +155,18 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
         {/* Logo */}
         <div className="relative w-full shrink-0 flex items-center justify-center border-b border-sidebar-border/60 px-5 py-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl">
               <img
                 src={logoSrc}
                 alt={businessName ?? "Logo"}
-                className="h-full w-full rounded-lg object-contain"
+                className="h-full w-full rounded-2xl object-contain"
               />
             </div>
             <div className="min-w-0">
               <p className="truncate text-[13.5px] font-bold leading-tight text-white">{businessName ?? "Blavia Finance"}</p>
-              <p className="truncate text-[10.5px] font-medium uppercase tracking-wider text-sidebar-foreground/60">{businessType.label}</p>
+              {business?.onboarding_completed && (
+                <p className="truncate text-[10.5px] font-medium uppercase tracking-wider text-sidebar-foreground/60">{businessType.label}</p>
+              )}
             </div>
           </div>
           <button

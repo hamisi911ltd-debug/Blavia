@@ -6,7 +6,7 @@ export const LoadingSplash = () => (
       <img
         src={logo}
         alt="Blavia Finance"
-        className="h-16 w-16 animate-spin rounded-md bg-white p-1.5 shadow-card [animation-duration:1.4s]"
+        className="h-28 w-28 animate-spin rounded-2xl shadow-card [animation-duration:1.4s]"
       />
       <p className="text-sm font-medium text-muted-foreground">Loading Blavia Finance…</p>
     </div>
