@@ -21,6 +21,8 @@ export interface BusinessType {
   dashboard: DashboardKey;
   /** Relabels for generic ERP nouns, keyed by the generic term. */
   terms: Partial<Record<"customers" | "customer" | "invoice" | "invoices" | "quote" | "quotes", string>>;
+  /** Document repository categories (Documents page) — always ends with "Other". */
+  docTypes: string[];
 }
 
 const CORE_MODULES: ModuleKey[] = [
@@ -37,6 +39,20 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "tax"],
     dashboard: "logistics",
     terms: { customers: "Customers", customer: "Customer", invoice: "Invoice", invoices: "Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Bill of Lading",
+      "Delivery Order",
+      "Interchange",
+      "Shipping Line Account Opening",
+      "Cargo Manifest",
+      "Customs Entry (IDF/C63)",
+      "Certificate of Origin",
+      "Packing List",
+      "Commercial Invoice",
+      "KRA / Customs Release",
+      "Other",
+    ],
   },
   {
     slug: "retail",
@@ -46,6 +62,16 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "tax"],
     dashboard: "retail",
     terms: { customers: "Customers", customer: "Customer", invoice: "Sale", invoices: "Sales", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Purchase Order",
+      "Supplier Invoice",
+      "Delivery Note",
+      "Stock Count Sheet",
+      "Price List",
+      "Receipt",
+      "Other",
+    ],
   },
   {
     slug: "restaurant",
@@ -55,6 +81,15 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: ["customers", "salesInvoices", "receipts", "payments", "accounts", "reports", "analytics", "payroll"],
     dashboard: "restaurant",
     terms: { customers: "Guests", customer: "Guest", invoice: "Bill", invoices: "Bills", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Supplier Invoice",
+      "Delivery Note",
+      "Health & Safety Certificate",
+      "Menu / Price List",
+      "Receipt",
+      "Other",
+    ],
   },
   {
     slug: "services",
@@ -64,6 +99,15 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "payroll", "tax"],
     dashboard: "services",
     terms: { customers: "Clients", customer: "Client", invoice: "Invoice", invoices: "Invoices", quote: "Proposal", quotes: "Proposals" },
+  
+    docTypes: [
+      "Contract / Engagement Letter",
+      "Proposal",
+      "Statement of Work",
+      "NDA",
+      "Invoice Backup",
+      "Other",
+    ],
   },
   {
     slug: "salon_spa",
@@ -73,6 +117,14 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: ["customers", "salesInvoices", "receipts", "payments", "accounts", "reports", "payroll"],
     dashboard: "generic",
     terms: { customers: "Clients", customer: "Client", invoice: "Receipt", invoices: "Receipts", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Client Consent Form",
+      "Supplier Invoice",
+      "Receipt",
+      "Price List",
+      "Other",
+    ],
   },
   {
     slug: "construction",
@@ -82,6 +134,16 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "payroll", "tax", "scheduledExpenses"],
     dashboard: "generic",
     terms: { customers: "Clients", customer: "Client", invoice: "Invoice", invoices: "Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Contract",
+      "Bill of Quantities",
+      "Site Report",
+      "Permit / Approval",
+      "Supplier Invoice",
+      "Delivery Note",
+      "Other",
+    ],
   },
   {
     slug: "manufacturing",
@@ -91,6 +153,15 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "payroll", "tax", "scheduledExpenses"],
     dashboard: "generic",
     terms: { customers: "Customers", customer: "Customer", invoice: "Invoice", invoices: "Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Purchase Order",
+      "Supplier Invoice",
+      "Delivery Note",
+      "Quality Certificate",
+      "Production Report",
+      "Other",
+    ],
   },
   {
     slug: "healthcare",
@@ -100,6 +171,15 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: ["customers", "salesInvoices", "receipts", "payments", "accounts", "reports", "payroll"],
     dashboard: "generic",
     terms: { customers: "Patients", customer: "Patient", invoice: "Invoice", invoices: "Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Patient Consent Form",
+      "Lab Report",
+      "Prescription",
+      "Insurance Claim",
+      "Receipt",
+      "Other",
+    ],
   },
   {
     slug: "real_estate",
@@ -109,6 +189,15 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "tax", "scheduledExpenses"],
     dashboard: "generic",
     terms: { customers: "Tenants", customer: "Tenant", invoice: "Invoice", invoices: "Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Lease Agreement",
+      "Tenancy Agreement",
+      "Title Deed",
+      "Inspection Report",
+      "Receipt",
+      "Other",
+    ],
   },
   {
     slug: "education",
@@ -118,6 +207,15 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: ["customers", "salesInvoices", "receipts", "payments", "accounts", "reports", "payroll"],
     dashboard: "generic",
     terms: { customers: "Students", customer: "Student", invoice: "Fee Invoice", invoices: "Fee Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Enrollment Form",
+      "Fee Statement",
+      "Report Card",
+      "Certificate",
+      "Receipt",
+      "Other",
+    ],
   },
   {
     slug: "hospitality",
@@ -127,6 +225,14 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "tax"],
     dashboard: "generic",
     terms: { customers: "Guests", customer: "Guest", invoice: "Invoice", invoices: "Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Booking Confirmation",
+      "Supplier Invoice",
+      "Guest Registration",
+      "Receipt",
+      "Other",
+    ],
   },
   {
     slug: "wholesale",
@@ -136,6 +242,15 @@ export const BUSINESS_TYPES: BusinessType[] = [
     modules: [...CORE_MODULES, "tax", "scheduledExpenses"],
     dashboard: "generic",
     terms: { customers: "Customers", customer: "Customer", invoice: "Invoice", invoices: "Invoices", quote: "Quote", quotes: "Quotes" },
+  
+    docTypes: [
+      "Purchase Order",
+      "Supplier Invoice",
+      "Delivery Note",
+      "Packing List",
+      "Price List",
+      "Other",
+    ],
   },
 ];
 

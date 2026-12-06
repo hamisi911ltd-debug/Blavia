@@ -7,6 +7,8 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { RequireModule } from "@/components/RequireModule";
 import { LoadingSplash } from "@/components/LoadingSplash";
+import { ComingSoon } from "./pages/ComingSoon.tsx";
+import { Boxes, Smartphone } from "lucide-react";
 import Login from "./pages/Login.tsx";
 import Signup from "./pages/Signup.tsx";
 import Home from "./pages/Home.tsx";
@@ -82,13 +84,13 @@ const App = () => (
             <Route path="/analytics" element={<ProtectedRoute><RequireModule module="analytics"><Analytics /></RequireModule></ProtectedRoute>} />
             <Route path="/payments" element={<ProtectedRoute><RequireModule module="payments"><ErpPayments /></RequireModule></ProtectedRoute>} />
             <Route path="/payroll" element={<ProtectedRoute><RequireModule module="payroll"><Payroll /></RequireModule></ProtectedRoute>} />
-            <Route path="/tax" element={<ProtectedRoute><RequireModule module="tax"><Tax /></RequireModule></ProtectedRoute>} />
+            <Route path="/tax" element={<ProtectedRoute><RequireModule module="tax" fallback={<ComingSoon title="Tax Center" description="Automated tax tracking for your business type isn't ready yet — we're working on it." icon={Boxes} />}><Tax /></RequireModule></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><RequireModule module="reports"><ErpReports /></RequireModule></ProtectedRoute>} />
             <Route path="/balance-sheet" element={<ProtectedRoute><BalanceSheet /></ProtectedRoute>} />
             <Route path="/scheduled-expenses" element={<ProtectedRoute><RequireModule module="scheduledExpenses"><ScheduledExpenses /></RequireModule></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="/settings/company" element={<ProtectedRoute><ErpSettings /></ProtectedRoute>} />
-            <Route path="/mpesa-settings" element={<ProtectedRoute><RequireModule module="mpesaSettings"><MpesaSettings /></RequireModule></ProtectedRoute>} />
+            <Route path="/mpesa-settings" element={<ProtectedRoute><RequireModule module="mpesaSettings" fallback={<ComingSoon title="M-Pesa Integration" description="Automatic M-Pesa payment matching is on its way — we'll let you know when it's ready." icon={Smartphone} />}><MpesaSettings /></RequireModule></ProtectedRoute>} />
             <Route path="/email-settings" element={<ProtectedRoute><RequireModule module="emailSettings"><EmailSettings /></RequireModule></ProtectedRoute>} />
 
             {/* Legacy invoice routes — kept as files, unlinked from nav (superseded by the ERP routes below) */}

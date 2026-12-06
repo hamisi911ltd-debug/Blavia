@@ -11,7 +11,9 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/use-toast";
 import { supabase, documentsApi } from "@/lib/supabase";
-import { DOC_TYPES, Customer } from "@/lib/erp";
+import { Customer } from "@/lib/erp";
+import { useAuth } from "@/contexts/AuthContext";
+import { getBusinessType } from "@/lib/businessTypes";
 
 interface Props {
   open: boolean;
@@ -26,9 +28,11 @@ interface Props {
 }
 
 export function UploadDocumentDialog({ open, onOpenChange, onUploaded, lockedCustomerId, lockedSalesQuoteId, lockedSalesInvoiceId, defaultDocType }: Props) {
+  const { business } = useAuth();
+  const docTypes = getBusinessType(business?.business_type).docTypes;
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
-  const [docType, setDocType] = useState(defaultDocType ?? DOC_TYPES[0]);
+  const [docType, setDocType] = useState(defaultDocType ?? docTypes[0]);
   const [customerId, setCustomerId] = useState<string>(lockedCustomerId ?? "");
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [notes, setNotes] = useState("");
@@ -42,7 +46,7 @@ export function UploadDocumentDialog({ open, onOpenChange, onUploaded, lockedCus
   const reset = () => {
     setFile(null);
     setTitle("");
-    setDocType(defaultDocType ?? DOC_TYPES[0]);
+    setDocType(defaultDocType ?? docTypes[0]);
     setCustomerId(lockedCustomerId ?? "");
     setNotes("");
   };
@@ -96,7 +100,7 @@ export function UploadDocumentDialog({ open, onOpenChange, onUploaded, lockedCus
             <Select value={docType} onValueChange={setDocType}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {DOC_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                {docTypes.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

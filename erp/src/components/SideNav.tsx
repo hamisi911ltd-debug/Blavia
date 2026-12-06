@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  House, Settings, LogOut, ArrowUpRight, ChevronsUpDown, X, ChevronDown, type LucideIcon,
+  House, Settings, LogOut, ArrowUpRight, ChevronsUpDown, X, ChevronDown, Smartphone, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -251,6 +251,10 @@ export const SideNav = ({ open = false, onClose }: SideNavProps) => {
               <DropdownMenuItem onClick={() => { handleNavClick(); navigate("/settings/company"); }}>
                 <Settings className="mr-2 h-4 w-4" />
                 Company & Branding
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { handleNavClick(); navigate("/mpesa-settings"); }}>
+                <Smartphone className="mr-2 h-4 w-4" />
+                M-Pesa Integration
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>

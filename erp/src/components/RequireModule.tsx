@@ -7,11 +7,11 @@ import { LoadingSplash } from "@/components/LoadingSplash";
 // business whose type doesn't include e.g. Payroll can't reach /payroll by
 // typing the URL directly — SideNav/MobileBottomNav already hide the link,
 // this is the matching server... well, client-side, but same-origin, check.
-export const RequireModule = ({ module, children }: { module: ModuleKey; children: JSX.Element }) => {
+export const RequireModule = ({ module, children, fallback }: { module: ModuleKey; children: JSX.Element; fallback?: JSX.Element }) => {
   const { business, profileLoading } = useAuth();
   if (profileLoading && !business) return <LoadingSplash />;
   if (!business) return children;
   const type = getBusinessType(business.business_type);
-  if (!type.modules.includes(module)) return <Navigate to="/home" replace />;
+  if (!type.modules.includes(module)) return fallback ?? <Navigate to="/home" replace />;
   return children;
 };
